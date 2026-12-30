@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Katalog Tema - AuraPlayer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d0f14;
+      color: #f1f3f5;
+      padding: 20px 16px 40px;
+      line-height: 1.5;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 24px; color: #ffffff; margin-bottom: 6px; }
+    header p { font-size: 13px; color: #9aa0a6; }
+    .guide {
+      background: #171a22;
+      border: 1px solid #262b38;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #c4c9d4;
+      margin-bottom: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #171a22;
+      border: 1px solid #262b38;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: #1f2430;
+      display: block;
+    }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-title { font-size: 16px; font-weight: 700; color: #ffffff; }
+    .card-meta { font-size: 12px; color: #9aa0a6; }
+    .card-desc { font-size: 13px; color: #d0d5dd; margin: 4px 0 10px; flex: 1; }
+    .btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: #6c5ce7;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+    .btn:active { opacity: 0.85; }
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 12px;
+      color: #70757a;
+    }
+    footer a { color: #9aa0a6; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AuraPlayer Themes</h1>
+      <p>Kumpulan tema modular (.auratheme) resmi untuk AuraPlayer</p>
+    </header>
+
+    <div class="guide">
+      <strong>Cara pasang:</strong> Unduh file tema di bawah → buka <strong>AuraPlayer</strong> → <strong>Pengaturan</strong> → <strong>Tampilan & Tema</strong> → <strong>Impor Tema</strong> → pilih file <code>.auratheme</code>.
+    </div>
+
+    <div class="grid">
+      <!-- KARTU TEMA 1 (Salin blok <article> ini untuk menambah tema baru) -->
+      <article class="card">
+        <img src="themes/neon-cyber-preview.webp" alt="Preview Tema Neon Cyber" />
+        <div class="card-body">
+          <div class="card-title">Neon Cyber</div>
+          <div class="card-meta">Oleh Teuku Fauzi • v1</div>
+          <div class="card-desc">Nuansa futuristik gelap dengan aksen neon dan efek glassmorphism.</div>
+          <a class="btn" href="themes/neon-cyber.auratheme" download>Unduh Tema (.auratheme)</a>
+        </div>
+      </article>
+    </div>
+
+    <footer>
+      <a href="privacy-policy.html">Privacy Policy</a> • AuraPlayer
+    </footer>
+  </div>
+</body>
+</html>
