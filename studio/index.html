@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraPlayer Lyrics & Subtitle Studio</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #141923;
+      --surface-2: #1c2331;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #00e5ff;
+      --accent-dark: #00333a;
+      --border: rgba(255, 255, 255, 0.1);
+      --danger: #ff5c72;
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #081018;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    h1 { font-size: 17px; font-weight: 700; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed rgba(255, 255, 255, 0.2);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(0, 229, 255, 0.06);
+    }
+
+    .dropzone input { display: none; }
+    .file-title { font-size: 14px; font-weight: 600; word-break: break-word; }
+    .file-hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-dark);
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      padding: 10px 12px;
+    }
+
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s;
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .error-text {
+      font-size: 12px;
+      color: var(--danger);
+      display: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    textarea {
+      min-height: 240px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .note {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      padding: 4px 8px 16px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <h1>AuraPlayer Studio</h1>
+          <div class="subtitle">Pembuat Lirik &amp; Subtitle Otomatis</div>
+        </div>
+      </div>
+      <div class="badge">100% Di Browser</div>
+    </header>
+
+    <section class="card">
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="audio/*,video/*" />
+        <div class="file-title" id="fileLabel">Pilih file Audio atau Video</div>
+        <div class="file-hint">Mendukung MP3, M4A, FLAC, WAV, OGG, MP4, MKV, WebM — tidak diunggah ke server</div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="modelSelect">Mesin AI (Sekali Unduh ke Cache)</label>
+          <select id="modelSelect">
+            <option value="Xenova/whisper-tiny">Cepat — Whisper Tiny (~40 MB)</option>
+            <option value="Xenova/whisper-base" selected>Akurat — Whisper Base (~75 MB)</option>
+          </select>
+        </div>
+        <div>
+          <label for="langSelect">Bahasa Audio</label>
+          <select id="langSelect">
+            <option value="indonesian" selected>Bahasa Indonesia</option>
+            <option value="english">English</option>
+            <option value="malay">Bahasa Melayu</option>
+            <option value="arabic">Arabic</option>
+            <option value="japanese">Japanese</option>
+            <option value="korean">Korean</option>
+            <option value="hindi">Hindi</option>
+            <option value="auto">Deteksi Otomatis</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="generateBtn" disabled>
+        Buat Lirik / Subtitle Otomatis
+      </button>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <div class="status-text" id="statusText">Menyiapkan...</div>
+      </div>
+
+      <div class="error-text" id="errorText"></div>
+    </section>
+
+    <section class="card hidden" id="resultCard">
+      <div class="tabs">
+        <button class="tab-btn active" data-fmt="lrc">.LRC (Lirik)</button>
+        <button class="tab-btn" data-fmt="srt">.SRT (Subtitle)</button>
+        <button class="tab-btn" data-fmt="vtt">.VTT (Web)</button>
+      </div>
+
+      <textarea id="outputEditor" spellcheck="false" placeholder="Hasil lirik/subtitle akan muncul di sini..."></textarea>
+
+      <div class="actions-row">
+        <button class="btn btn-secondary" id="copyBtn">Salin Teks</button>
+        <button class="btn btn-primary" id="downloadBtn">Download .lrc</button>
+      </div>
+    </section>
+
+    <p class="note">
+      File audio/video diproses langsung di RAM browser Anda — tidak pernah dikirim ke server.
+      Simpan file <b>.lrc / .srt</b> hasil unduhan di folder yang sama dengan file master agar langsung terdeteksi oleh AuraPlayer.
+    </p>
+  </div>
+
+  <script type="module">
+    import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1";
+
+    env.allowLocalModels = false;
+    env.useBrowserCache = true;
+
+    // Sinkronisasi warna aksen opsional dari URL: ?accent=00E5FF
+    const params = new URLSearchParams(window.location.search);
+    const customAccent = params.get("accent");
+    if (customAccent && /^[0-9a-fA-F]{6}$/.test(customAccent)) {
+      document.documentElement.style.setProperty("--accent", `#${customAccent}`);
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const fileLabel = document.getElementById("fileLabel");
+    const modelSelect = document.getElementById("modelSelect");
+    const langSelect = document.getElementById("langSelect");
+    const generateBtn = document.getElementById("generateBtn");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const statusText = document.getElementById("statusText");
+    const errorText = document.getElementById("errorText");
+    const resultCard = document.getElementById("resultCard");
+    const outputEditor = document.getElementById("outputEditor");
+    const copyBtn = document.getElementById("copyBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+
+    let selectedFile = null;
+    let baseFileName = "auraplayer_lyrics";
+    let currentFormat = "lrc";
+    let lastChunks = [];
+    let transcriberCache = { model: null, instance: null };
+
+    function setProgress(percent, text) {
+      progressWrap.style.display = "flex";
+      progressFill.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+      statusText.textContent = text;
+    }
+
+    function showError(msg) {
+      errorText.textContent = msg;
+      errorText.style.display = "block";
+    }
+
+    function clearError() {
+      errorText.textContent = "";
+      errorText.style.display = "none";
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      const dotIdx = file.name.lastIndexOf(".");
+      baseFileName = dotIdx > 0 ? file.name.substring(0, dotIdx) : file.name;
+      fileLabel.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
+      generateBtn.disabled = false;
+      clearError();
+
+      // Otomatis sarankan format .srt jika user memilih file video
+      if (file.type.startsWith("video/")) {
+        switchFormat("srt");
+      } else {
+        switchFormat("lrc");
+      }
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    function fmtLrcTime(sec) {
+      const s = Math.max(0, sec || 0);
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      const whole = Math.floor(rem);
+      const cs = Math.floor((rem - whole) * 100);
+      return `${String(mins).padStart(2, "0")}:${String(whole).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
+    }
+
+    function fmtSrtTime(sec, sep = ",") {
+      const s = Math.max(0, sec || 0);
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const whole = Math.floor(s % 60);
+      const ms = Math.floor((s - Math.floor(s)) * 1000);
+      return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(whole).padStart(2, "0")}${sep}${String(ms).padStart(3, "0")}`;
+    }
+
+    function buildFormattedOutput(chunks, fmt) {
+      const clean = chunks.filter((c) => c.text && c.text.trim().length > 0);
+      if (fmt === "lrc") {
+        return clean
+          .map((c) => `[${fmtLrcTime(c.timestamp?.[0] ?? 0)}] ${c.text.trim()}`)
+          .join("\n");
+      }
+      if (fmt === "srt") {
+        return clean
+          .map((c, i) => {
+            const start = c.timestamp?.[0] ?? 0;
+            const end = c.timestamp?.[1] ?? start + 3;
+            return `${i + 1}\n${fmtSrtTime(start, ",")} --> ${fmtSrtTime(end, ",")}\n${c.text.trim()}\n`;
+          })
+          .join("\n");
+      }
+      return (
+        "WEBVTT\n\n" +
+        clean
+          .map((c) => {
+            const start = c.timestamp?.[0] ?? 0;
+            const end = c.timestamp?.[1] ?? start + 3;
+            return `${fmtSrtTime(start, ".")} --> ${fmtSrtTime(end, ".")}\n${c.text.trim()}\n`;
+          })
+          .join("\n")
+      );
+    }
+
+    function switchFormat(fmt) {
+      currentFormat = fmt;
+      tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.fmt === fmt));
+      downloadBtn.textContent = `Download .${fmt}`;
+      if (lastChunks.length > 0) {
+        outputEditor.value = buildFormattedOutput(lastChunks, currentFormat);
+      }
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => switchFormat(btn.dataset.fmt));
+    });
+
+    async function decodeAudioTo16kMono(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+      try {
+        const decoded = await audioCtx.decodeAudioData(arrayBuffer);
+        if (decoded.numberOfChannels === 1) {
+          return decoded.getChannelData(0);
+        }
+        const len = decoded.length;
+        const mono = new Float32Array(len);
+        for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+          const data = decoded.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            mono[i] += data[i] / decoded.numberOfChannels;
+          }
+        }
+        return mono;
+      } finally {
+        await audioCtx.close();
+      }
+    }
+
+    generateBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      clearError();
+      generateBtn.disabled = true;
+
+      try {
+        const modelId = modelSelect.value;
+        const lang = langSelect.value;
+
+        setProgress(5, "Membaca & mengonversi audio ke 16kHz mono...");
+        const pcmData = await decodeAudioTo16kMono(selectedFile);
+
+        if (transcriberCache.model !== modelId) {
+          setProgress(15, `Memuat model AI (${modelId.split("/")[1]}) — unduh sekali ke cache...`);
+          transcriberCache.instance = await pipeline(
+            "automatic-speech-recognition",
+            modelId,
+            {
+              progress_callback: (info) => {
+                if (info.status === "progress" && info.total) {
+                  const pct = 15 + (info.loaded / info.total) * 55;
+                  setProgress(pct, `Mengunduh model AI: ${Math.round((info.loaded / info.total) * 100)}%`);
+                }
+              }
+            }
+          );
+          transcriberCache.model = modelId;
+        }
+
+        setProgress(75, "Menganalisis vokal & menyusun waktu lirik...");
+        const options = {
+          chunk_length_s: 30,
+          stride_length_s: 5,
+          return_timestamps: true
+        };
+        if (lang !== "auto") {
+          options.language = lang;
+          options.task = "transcribe";
+        }
+
+        const result = await transcriberCache.instance(pcmData, options);
+        lastChunks = result.chunks || [];
+
+        if (lastChunks.length === 0 && result.text) {
+          lastChunks = [{ timestamp: [0, 5], text: result.text }];
+        }
+
+        outputEditor.value = buildFormattedOutput(lastChunks, currentFormat);
+        resultCard.classList.remove("hidden");
+        setProgress(100, `Selesai! ${lastChunks.length} baris berhasil dibuat. Silakan cek & unduh.`);
+      } catch (err) {
+        console.error(err);
+        showError(`Gagal memproses: ${err.message || err}`);
+        setProgress(0, "Terjadi kesalahan.");
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(outputEditor.value);
+        copyBtn.textContent = "Disalin!";
+        setTimeout(() => (copyBtn.textContent = "Salin Teks"), 1500);
+      } catch {
+        outputEditor.select();
+        document.execCommand("copy");
+      }
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      const text = outputEditor.value;
+      if (!text.trim()) return;
+      const mime = currentFormat === "vtt" ? "text/vtt" : "text/plain;charset=utf-8";
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${baseFileName}.${currentFormat}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
