@@ -61,6 +61,7 @@
       border-radius: 10px;
       scroll-snap-align: center;
       display: block;
+      cursor: zoom-in;
     }
     .gallery-badge {
       position: absolute;
@@ -97,6 +98,80 @@
       color: #70757a;
     }
     footer a { color: #9aa0a6; text-decoration: none; }
+
+    /* === LIGHTBOX PREVIEW (TAP & SWIPE) === */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 999;
+      gap: 12px;
+    }
+    .lightbox.is-open { display: flex; }
+    .lightbox-top {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #e6e9ef;
+      font-size: 13px;
+    }
+    .lightbox-close {
+      background: #1f2430;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lightbox-stage {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      touch-action: pan-y;
+    }
+    .lightbox-stage img {
+      max-width: calc(100% - 96px);
+      max-height: 72vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #12151c;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .lightbox-nav {
+      background: #1f2430;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .lightbox-caption {
+      font-size: 12px;
+      color: #9aa0a6;
+      text-align: center;
+      max-width: 820px;
+    }
+    @media (max-width: 480px) {
+      .lightbox-stage img { max-width: calc(100% - 88px); }
+      .lightbox-nav { width: 36px; height: 36px; font-size: 18px; }
+    }
   </style>
 </head>
 <body>
@@ -107,14 +182,23 @@
     </header>
 
     <div class="guide">
-      <strong>Cara pasang:</strong> Unduh file tema di bawah → buka <strong>AuraPlayer</strong> → <strong>Pengaturan</strong> → <strong>Tampilan & Tema</strong> → <strong>Impor Tema</strong> → pilih file <code>.auratheme</code>.
+      <strong>Cara pasang:</strong> Tap gambar untuk memperbesar & geser • Unduh file tema di bawah → buka <strong>AuraPlayer</strong> → <strong>Pengaturan</strong> → <strong>Tampilan & Tema</strong> → <strong>Impor Tema</strong> → pilih file <code>.auratheme</code>.
     </div>
 
     <div class="grid">
 
       <!-- =========================================================
-           === MULAI TEMA #1: NEON CYBER (SUDAH ADA, JANGAN DIUBAH) ===
+           === ZONA TEMA #4 dst. (TERBARU DI ATAS — MULAI DARI SINI) ===
            ========================================================= -->
+
+      <!-- >>> TEMPEL TEMA #4, #5, dst. DI BARIS INI <<< -->
+
+
+      <!-- =========================================================
+           === ZONA BERURUTAN AWAL (#1, #2, #3 — JANGAN DIACAK) ===
+           ========================================================= -->
+
+      <!-- === MULAI TEMA #1: NEON CYBER === -->
       <article class="card">
         <div class="gallery-wrap">
           <div class="gallery" data-gallery>
@@ -134,9 +218,7 @@
       <!-- === AKHIR TEMA #1: NEON CYBER === -->
 
 
-      <!-- =========================================================
-           === MULAI TEMA #2: BLACK MAMBOO (BARU DITAMBAHKAN) ======
-           ========================================================= -->
+      <!-- === MULAI TEMA #2: BLACK MAMBOO === -->
       <article class="card">
         <div class="gallery-wrap">
           <div class="gallery" data-gallery>
@@ -156,9 +238,7 @@
       <!-- === AKHIR TEMA #2: BLACK MAMBOO === -->
 
 
-      <!-- =========================================================
-           === TEMPAT TEMPEL TEMA #3 dst. (DI SINI, SEBELUM </div>) ===
-           ========================================================= -->
+      <!-- === TEMPAT TEMPEL TEMA #3 (TERAKHIR DI ZONA AWAL) === -->
 
     </div>
     <!-- === AKHIR .grid === -->
@@ -168,7 +248,104 @@
     </footer>
   </div>
 
+  <!-- === MODAL LIGHTBOX PREVIEW === -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-top">
+      <span id="lightboxCounter">1 / 3</span>
+      <button type="button" class="lightbox-close" id="lightboxClose">Tutup ×</button>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <button type="button" class="lightbox-nav" id="lightboxPrev" aria-label="Gambar sebelumnya">‹</button>
+      <img id="lightboxImg" src="" alt="" />
+      <button type="button" class="lightbox-nav" id="lightboxNext" aria-label="Gambar berikutnya">›</button>
+    </div>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
   <script>
+    const lightbox = document.getElementById("lightbox");
+    const lightboxStage = document.getElementById("lightboxStage");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCounter = document.getElementById("lightboxCounter");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+    const lightboxClose = document.getElementById("lightboxClose");
+    const lightboxPrev = document.getElementById("lightboxPrev");
+    const lightboxNext = document.getElementById("lightboxNext");
+
+    let activeImgs = [];
+    let activeGallery = null;
+    let activeIndex = 0;
+    let touchStartX = 0;
+
+    function renderLightbox() {
+      if (!activeImgs.length) return;
+      const img = activeImgs[activeIndex];
+      lightboxImg.src = img.currentSrc || img.src;
+      lightboxImg.alt = img.alt || "";
+      lightboxCounter.textContent = (activeIndex + 1) + " / " + activeImgs.length;
+      lightboxCaption.textContent = img.alt || "";
+
+      if (activeGallery) {
+        img.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function openLightbox(imgs, index, gallery) {
+      activeImgs = Array.from(imgs);
+      activeGallery = gallery || null;
+      activeIndex = Math.max(0, Math.min(index, activeImgs.length - 1));
+      renderLightbox();
+      lightbox.classList.add("is-open");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("is-open");
+      lightbox.setAttribute("aria-hidden", "true");
+      lightboxImg.src = "";
+      document.body.style.overflow = "";
+    }
+
+    function showPrev() {
+      if (!activeImgs.length) return;
+      activeIndex = (activeIndex - 1 + activeImgs.length) % activeImgs.length;
+      renderLightbox();
+    }
+
+    function showNext() {
+      if (!activeImgs.length) return;
+      activeIndex = (activeIndex + 1) % activeImgs.length;
+      renderLightbox();
+    }
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    lightboxPrev.addEventListener("click", showPrev);
+    lightboxNext.addEventListener("click", showNext);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    // Dukungan geser layar (swipe) di HP saat preview terbuka
+    lightboxStage.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+
+    lightboxStage.addEventListener("touchend", (e) => {
+      const diffX = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diffX) > 40) {
+        if (diffX < 0) showNext();
+        else showPrev();
+      }
+    }, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") showPrev();
+      if (e.key === "ArrowRight") showNext();
+    });
+
     document.querySelectorAll(".gallery-wrap").forEach((wrap) => {
       const gallery = wrap.querySelector("[data-gallery]");
       const badge = wrap.querySelector("[data-badge]");
@@ -181,6 +358,10 @@
         const index = Math.min(imgs.length, Math.max(1, Math.round(gallery.scrollLeft / step) + 1));
         badge.textContent = index + " / " + imgs.length;
       };
+
+      imgs.forEach((img, idx) => {
+        img.addEventListener("click", () => openLightbox(imgs, idx, gallery));
+      });
 
       gallery.addEventListener("scroll", updateBadge, { passive: true });
       updateBadge();
