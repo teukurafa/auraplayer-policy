@@ -39,12 +39,40 @@
       display: flex;
       flex-direction: column;
     }
-    .card img {
-      width: 100%;
+    .gallery-wrap {
+      position: relative;
+      background: #12151c;
+    }
+    .gallery {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 10px 24px;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .gallery::-webkit-scrollbar { display: none; }
+    .gallery img {
+      flex: 0 0 92%;
+      width: 92%;
       aspect-ratio: 16 / 10;
       object-fit: cover;
       background: #1f2430;
+      border-radius: 10px;
+      scroll-snap-align: center;
       display: block;
+    }
+    .gallery-badge {
+      position: absolute;
+      right: 16px;
+      bottom: 8px;
+      background: rgba(13, 15, 20, 0.82);
+      color: #e6e9ef;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
     .card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .card-title { font-size: 16px; font-weight: 700; color: #ffffff; }
@@ -85,7 +113,14 @@
     <div class="grid">
       <!-- KARTU TEMA 1 (Salin blok <article> ini untuk menambah tema baru) -->
       <article class="card">
-        <img src="themes/neon-cyber-preview.webp" alt="Preview Tema Neon Cyber" />
+        <div class="gallery-wrap">
+          <div class="gallery" data-gallery>
+            <img src="themes/neon-cyber-preview.webp" alt="Preview 1 Tema Neon Cyber" />
+            <img src="themes/neon-cyber-preview-2.webp" alt="Preview 2 Tema Neon Cyber" />
+            <img src="themes/neon-cyber-preview-3.webp" alt="Preview 3 Tema Neon Cyber" />
+          </div>
+          <span class="gallery-badge" data-badge>1 / 3</span>
+        </div>
         <div class="card-body">
           <div class="card-title">Neon Cyber</div>
           <div class="card-meta">Oleh Teuku Fauzi • v1</div>
@@ -99,5 +134,24 @@
       <a href="privacy-policy.html">Privacy Policy</a> • AuraPlayer
     </footer>
   </div>
+
+  <script>
+    document.querySelectorAll(".gallery-wrap").forEach((wrap) => {
+      const gallery = wrap.querySelector("[data-gallery]");
+      const badge = wrap.querySelector("[data-badge]");
+      const imgs = gallery ? gallery.querySelectorAll("img") : [];
+      if (!gallery || !badge || imgs.length === 0) return;
+
+      const updateBadge = () => {
+        const firstImg = imgs[0];
+        const step = (firstImg.getBoundingClientRect().width || gallery.clientWidth) + 8;
+        const index = Math.min(imgs.length, Math.max(1, Math.round(gallery.scrollLeft / step) + 1));
+        badge.textContent = index + " / " + imgs.length;
+      };
+
+      gallery.addEventListener("scroll", updateBadge, { passive: true });
+      updateBadge();
+    });
+  </script>
 </body>
 </html>
