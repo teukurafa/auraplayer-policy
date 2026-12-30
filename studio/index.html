@@ -111,6 +111,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+      align-items: start;
     }
 
     @media (max-width: 500px) {
@@ -138,6 +139,13 @@
 
     select:focus, textarea:focus {
       border-color: var(--accent);
+    }
+
+    .model-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.4;
     }
 
     .btn {
@@ -262,7 +270,7 @@
           <div class="subtitle">Pembuat Lirik &amp; Subtitle Otomatis</div>
         </div>
       </div>
-      <div class="badge">100% Di Browser</div>
+      <div class="badge">Created by TEUKU FAUZI</div>
     </header>
 
     <section class="card">
@@ -274,11 +282,16 @@
 
       <div class="grid-2">
         <div>
-          <label for="modelSelect">Mesin AI (Sekali Unduh ke Cache)</label>
+          <label for="modelSelect">Kualitas Transkripsi AI</label>
           <select id="modelSelect">
-            <option value="Xenova/whisper-tiny">Cepat — Whisper Tiny (~40 MB)</option>
-            <option value="Xenova/whisper-base" selected>Akurat — Whisper Base (~75 MB)</option>
+            <option value="Xenova/whisper-base">Cepat — Kualitas Standar</option>
+            <option value="Xenova/whisper-small" selected>Tinggi — Direkomendasikan</option>
+            <option value="Xenova/whisper-medium">Sangat Tinggi — RAM Besar</option>
+            <option value="onnx-community/whisper-large-v3-turbo">Maksimal (Pro) — Disarankan di PC</option>
           </select>
+          <div class="model-hint" id="modelHint">
+            Akurasi jauh lebih rapi &amp; tahan musik pengiring. Disarankan memakai Wi-Fi saat unduh pertama.
+          </div>
         </div>
         <div>
           <label for="langSelect">Bahasa Audio</label>
@@ -347,6 +360,7 @@
     const fileInput = document.getElementById("fileInput");
     const fileLabel = document.getElementById("fileLabel");
     const modelSelect = document.getElementById("modelSelect");
+    const modelHint = document.getElementById("modelHint");
     const langSelect = document.getElementById("langSelect");
     const generateBtn = document.getElementById("generateBtn");
     const progressWrap = document.getElementById("progressWrap");
@@ -358,6 +372,24 @@
     const copyBtn = document.getElementById("copyBtn");
     const downloadBtn = document.getElementById("downloadBtn");
     const tabBtns = document.querySelectorAll(".tab-btn");
+
+    const modelHints = {
+      "Xenova/whisper-base": "Paling ringan dan cepat untuk HP spek standar. Cocok untuk draf cepat.",
+      "Xenova/whisper-small": "Akurasi jauh lebih rapi & tahan musik pengiring. Disarankan memakai Wi-Fi saat unduh pertama.",
+      "Xenova/whisper-medium": "Akurasi sangat tinggi, namun butuh RAM besar & proses lebih lama di HP.",
+      "onnx-community/whisper-large-v3-turbo": "Kualitas kelas profesional. Paling lancar dibuka lewat laptop/PC dengan Wi-Fi."
+    };
+
+    const modelDisplayNames = {
+      "Xenova/whisper-base": "Cepat (Standar)",
+      "Xenova/whisper-small": "Tinggi (Direkomendasikan)",
+      "Xenova/whisper-medium": "Sangat Tinggi",
+      "onnx-community/whisper-large-v3-turbo": "Maksimal (Pro)"
+    };
+
+    modelSelect.addEventListener("change", () => {
+      modelHint.textContent = modelHints[modelSelect.value] || "";
+    });
 
     let selectedFile = null;
     let baseFileName = "auraplayer_lyrics";
@@ -499,13 +531,14 @@
 
       try {
         const modelId = modelSelect.value;
+        const modelLabel = modelDisplayNames[modelId] || modelId.split("/")[1];
         const lang = langSelect.value;
 
         setProgress(5, "Membaca & mengonversi audio ke 16kHz mono...");
         const pcmData = await decodeAudioTo16kMono(selectedFile);
 
         if (transcriberCache.model !== modelId) {
-          setProgress(15, `Memuat model AI (${modelId.split("/")[1]}) — unduh sekali ke cache...`);
+          setProgress(15, `Menyiapkan mesin AI ${modelLabel} (unduh sekali ke cache)...`);
           transcriberCache.instance = await pipeline(
             "automatic-speech-recognition",
             modelId,
@@ -513,7 +546,7 @@
               progress_callback: (info) => {
                 if (info.status === "progress" && info.total) {
                   const pct = 15 + (info.loaded / info.total) * 55;
-                  setProgress(pct, `Mengunduh model AI: ${Math.round((info.loaded / info.total) * 100)}%`);
+                  setProgress(pct, `Menyiapkan mesin AI: ${Math.round((info.loaded / info.total) * 100)}%`);
                 }
               }
             }
