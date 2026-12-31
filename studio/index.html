@@ -583,8 +583,15 @@
     });
 
     copyBtn.addEventListener("click", async () => {
+      const text = outputEditor.value;
+      if (window.AuraBridge && window.AuraBridge.copyText) {
+        window.AuraBridge.copyText(text);
+        copyBtn.textContent = "Disalin!";
+        setTimeout(() => (copyBtn.textContent = "Salin Teks"), 1500);
+        return;
+      }
       try {
-        await navigator.clipboard.writeText(outputEditor.value);
+        await navigator.clipboard.writeText(text);
         copyBtn.textContent = "Disalin!";
         setTimeout(() => (copyBtn.textContent = "Salin Teks"), 1500);
       } catch {
@@ -596,12 +603,21 @@
     downloadBtn.addEventListener("click", () => {
       const text = outputEditor.value;
       if (!text.trim()) return;
-      const mime = currentFormat === "vtt" ? "text/vtt" : "text/plain;charset=utf-8";
-      const blob = new Blob([text], { type: mime });
+      const fileName = `${baseFileName}.${currentFormat}`;
+      const mime = currentFormat === "vtt" ? "text/vtt" : "text/plain";
+
+      // Jika dibuka di dalam AuraPlayer WebView, simpan langsung ke Downloads/
+      if (window.AuraBridge && window.AuraBridge.saveTextFile) {
+        window.AuraBridge.saveTextFile(fileName, mime, text);
+        return;
+      }
+
+      // Fallback normal untuk browser PC / luar aplikasi
+      const blob = new Blob([text], { type: `${mime};charset=utf-8` });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${baseFileName}.${currentFormat}`;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       a.remove();
